@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CID — Solve the Case</title>
+<meta name="description" content="Play a CID officer. Examine the crime scene, interrogate suspects, test evidence in the forensic lab and catch the killer.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="icon-192.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0b1220;--card:#131c2e;--card2:#0f1727;--text:#e8ecf3;--muted:#93a1b5;--border:#22304a;--gold:#f0b429;--gold-dim:rgba(240,180,41,.14);--red:#e5484d;--red-dim:rgba(229,72,77,.12);--green:#3fb96a;--green-dim:rgba(63,185,106,.12)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 48px}
+header.topbar{max-width:640px;margin:0 auto;padding:18px 16px 10px;display:flex;align-items:center;gap:12px}
+.badge{width:52px;height:52px;border:2px solid var(--gold);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:var(--gold);letter-spacing:1px;flex:none}
+header h1{font-size:26px;letter-spacing:2px;line-height:1.1}
+header p{color:var(--muted);font-size:13px}
+h2{font-size:21px;margin:18px 0 6px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin:12px 0}
+.case-card{cursor:pointer}
+.case-card:hover{border-color:var(--gold)}
+.case-card h3{font-size:18px}
+.case-card .victim{color:var(--muted);font-size:14px;margin:6px 0 10px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--gold-dim);color:var(--gold)}
+.tag.solved{background:var(--green-dim);color:var(--green)}
+.btn{display:inline-block;background:var(--gold);color:#14100a;border:none;border-radius:999px;padding:12px 20px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn.danger{background:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.block{width:100%;text-align:center}
+.steps{counter-reset:s}
+.step{display:flex;gap:10px;margin:10px 0;font-size:14px;color:var(--muted)}
+.step b{color:var(--gold);flex:none}
+.tabs{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}
+.tab{flex:1;min-width:70px;background:var(--card);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:10px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:center}
+.tab.active{background:var(--gold);color:#14100a;border-color:var(--gold)}
+.progress{font-size:13px;color:var(--muted);margin:4px 0 2px}
+.progress b{color:var(--gold)}
+.bar{height:8px;background:var(--card);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--gold);width:0%}
+.ev-title{font-size:16px;font-weight:700}
+.ev-desc{color:var(--muted);font-size:14px;margin:6px 0}
+.ev-meta{font-size:13px;color:var(--muted)}
+.contra{margin-top:10px;background:var(--red-dim);border:1px solid rgba(229,72,77,.4);border-radius:10px;padding:10px 12px;font-size:14px}
+.contra b{color:var(--red)}
+.found-tag{color:var(--green);font-size:13px;font-weight:700}
+.opt{border:1px solid var(--border);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;background:var(--card2)}
+.opt.selected{border-color:var(--gold);background:var(--gold-dim)}
+.opt .opt-name{font-weight:700}
+.opt .opt-sub{color:var(--muted);font-size:13px}
+.hint{background:var(--red-dim);border:1px solid rgba(229,72,77,.4);border-radius:10px;padding:12px;font-size:14px;margin:12px 0}
+.rank{font-size:44px;text-align:center;margin:10px 0 2px}
+.rank-label{text-align:center;font-size:20px;font-weight:800;color:var(--gold)}
+.score{text-align:center;color:var(--muted);margin:6px 0 16px}
+.back{color:var(--gold);background:none;border:none;font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:6px 0}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:28px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="badge">CID</div>
+  <div><h1>CID</h1><p>Crime Investigation Department</p></div>
+</header>
+<main class="wrap">
+
+  <section id="homeView">
+    <h2>Solve the case, officer.</h2>
+    <p class="sub">A murder has been committed. Examine the scene, interrogate the suspects, test the evidence in the forensic lab — then name the killer. Kuch toh gadbad hai...</p>
+    <div class="card">
+      <div class="step"><b>1.</b><span><b style="color:var(--text)">Examine the scene</b> — tap every clue at the crime spot.</span></div>
+      <div class="step"><b>2.</b><span><b style="color:var(--text)">Interrogate suspects</b> — their stories may not match the clues.</span></div>
+      <div class="step"><b>3.</b><span><b style="color:var(--text)">Test evidence in the lab</b> — fingerprints, poison, footprints.</span></div>
+      <div class="step"><b>4.</b><span><b style="color:var(--text)">Accuse</b> — name the killer and the proof that nails them.</span></div>
+    </div>
+    <div id="caseList"></div>
+    <footer>A fan-made game. CID is a Sony TV show — ACP Pradyuman, Daya, Abhijeet and Dr. Salunkhe belong to their creators.</footer>
+  </section>
+
+  <section id="caseView" hidden>
+    <button class="back" id="backBtn">&larr; All cases</button>
+    <h2 id="caseTitle"></h2>
+    <p class="sub" id="caseBrief"></p>
+    <div class="progress" id="progressText"></div>
+    <div class="bar"><i id="progressBar"></i></div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="scene">Scene</button>
+      <button class="tab" data-tab="suspects">Suspects</button>
+      <button class="tab" data-tab="lab">Lab</button>
+      <button class="tab" data-tab="accuse">Accuse</button>
+    </nav>
+    <div id="tab-scene"></div>
+    <div id="tab-suspects" hidden></div>
+    <div id="tab-lab" hidden></div>
+    <div id="tab-accuse" hidden></div>
+  </section>
+
+  <section id="endView" hidden>
+    <div class="rank" id="endRankIcon"></div>
+    <div class="rank-label" id="endRank"></div>
+    <p class="score" id="endScore"></p>
+    <p class="sub" id="endText" style="text-align:center"></p>
+    <button class="btn block" id="endNextBtn">Next case</button>
+    <div style="height:10px"></div>
+    <button class="btn ghost block" id="endHomeBtn">All cases</button>
+  </section>
+
+</main>
+<script>
+/* ================= cases ================= */
+var CASES = [
+{
+  id: 'case1', title: 'The Businessman\u2019s Last Deal',
+  victim: 'Rajesh Malhotra, 52 — textile businessman, found dead at his office desk, 9 PM.',
+  brief: 'Rajesh was poisoned in his own office. The door was open, the coffee still warm. Four people had a reason to want him dead — only one of them was here at 8:45 PM.',
+  clues: [
+    { id: 'c1', name: 'Torn contract', desc: 'A partnership contract, torn in half. The visible half shows Rajesh was about to report a \u20B92 crore fraud in the company accounts.' },
+    { id: 'c2', name: 'Coffee cup', desc: 'Rajesh\u2019s coffee cup. A bitter almond smell lingers — the classic sign of poison. Only someone who knew his 8 PM coffee habit could have timed it.' },
+    { id: 'c3', name: 'Broken wristwatch', desc: 'The victim\u2019s watch, smashed in a struggle. It stopped at 8:45 PM — the time of death.' },
+    { id: 'c4', name: 'Muddy footprint', desc: 'A muddy shoe print by the window, size 10. The office floor was cleaned at 7 PM, so it was left after that.' }
+  ],
+  suspects: [
+    { id: 's1', name: 'Vikram Shah', role: 'Business partner', statement: '\u201CI left the office at 7:30 PM for a client dinner. I never came back.\u201D', alibi: 'Claims he was at a dinner till 10 PM.', contra: 'c4', contraText: 'Size 10 — Vikram\u2019s shoe size. And the restaurant says he left that dinner at 8 PM, not 10. He had time to come back.' },
+    { id: 's2', name: 'Neha Malhotra', role: 'Wife', statement: '\u201CI was home all evening. The maid was with me.\u201D', alibi: 'Verified — the maid and phone records confirm she never left home.', contra: null },
+    { id: 's3', name: 'Arjun Yadav', role: 'Driver — fired last week', statement: '\u201CSahab fired me. I was at the garage the whole evening, ask anyone.\u201D', alibi: 'Verified — garage CCTV shows him there till 10 PM.', contra: null },
+    { id: 's4', name: 'Dr. Meera Nair', role: 'Family doctor', statement: '\u201CI was at the hospital till 10 PM. I never visited the office.\u201D', alibi: 'Verified — hospital register confirms her shift.', contra: null }
+  ],
+  lab: [
+    { id: 'l1', needs: 'c2', name: 'Coffee analysis', result: 'The coffee contained rat poison — the same brand kept at Vikram Shah\u2019s farmhouse.' },
+    { id: 'l2', needs: 'c2', name: 'Fingerprint on the cup', result: 'A clear fingerprint on the poisoned cup matches Vikram Shah.' },
+    { id: 'l3', needs: 'c4', name: 'Footprint cast', result: 'The print matches a size-10 formal shoe — the same pair Vikram wore that day.' }
+  ],
+  culprit: 's1', keyEvidence: 'l2',
+  culpritReveal: 'Vikram Shah poisoned the coffee. Rajesh had found his \u20B92 crore fraud and was going to report it — so Vikram came back at 8:45 PM and finished the job.'
+},
+{
+  id: 'case2', title: 'The Actress\u2019s Final Scene',
+  victim: 'Sara Khan, 28 — film actress, found dead in her vanity van on a film set, 11:30 PM.',
+  brief: 'Sara was found lifeless in her van. No forced entry, no struggle anyone heard. Someone she trusted handed her that last drink.',
+  clues: [
+    { id: 'c1', name: 'Laced drink', desc: 'A glass with sleeping-pill residue. Sara never took sleeping pills — her doctor confirms it.' },
+    { id: 'c2', name: 'Threatening note', desc: '\u201CQuit the film or else.\u201D Unsigned, printed on plain paper — not handwritten.' },
+    { id: 'c3', name: 'Torn earring', desc: 'Sara\u2019s earring, torn off in a struggle, found near the van door.' },
+    { id: 'c4', name: 'Call log', desc: 'Sara\u2019s phone shows a call at 11 PM from her manager, asking her to come to the van.' }
+  ],
+  suspects: [
+    { id: 's1', name: 'Anita Desai', role: 'Manager', statement: '\u201CI called Sara at 11 PM about tomorrow\u2019s schedule. Then I went home.\u201D', alibi: 'No witness after 11 PM.', contra: 'c1', contraText: 'The sedative in the glass is prescribed to Anita — and only she handled Sara\u2019s drinks that night.' },
+    { id: 's2', name: 'Riya Kapoor', role: 'Rival actress', statement: '\u201CYes, I sent that note — I wanted the role. But I never met Sara that night.\u201D', alibi: 'Verified — at a party with 50 witnesses all evening.', contra: null },
+    { id: 's3', name: 'Kabir Singh', role: 'Director', statement: '\u201CI was in the edit room till midnight. The film can wait, my conscience cannot.\u201D', alibi: 'Verified — edit-room log confirms him till 12:30 AM.', contra: null },
+    { id: 's4', name: 'Ravi', role: 'Spot boy', statement: '\u201CI served tea at 10 PM and left. I saw no one enter the van.\u201D', alibi: 'Verified — pantry log confirms him till 11 PM.', contra: null }
+  ],
+  lab: [
+    { id: 'l1', needs: 'c1', name: 'Sedative match', result: 'The sedative matches Anita Desai\u2019s prescription — same batch number.' },
+    { id: 'l2', needs: 'c1', name: 'Fingerprint on the glass', result: 'Anita\u2019s fingerprint on the glass. She was the last person to hand Sara a drink.' },
+    { id: 'l3', needs: 'c3', name: 'Earring DNA test', result: 'Skin cells on the torn earring are Sara\u2019s own — she tore it off struggling. No attacker DNA on it.' }
+  ],
+  culprit: 's1', keyEvidence: 'l1',
+  culpritReveal: 'Anita Desai mixed her own sleeping pills into Sara\u2019s drink. Sara had found out Anita was skimming her earnings and was going to fire her the next morning.'
+},
+{
+  id: 'case3', title: 'Murder on the Night Train',
+  victim: 'Mohan Lal, 60 — diamond jeweller, found dead in his first-class compartment, 3 AM.',
+  brief: 'The jeweller was strangled in his sleep and his diamonds are gone. The train never stopped — so the killer is still on board.',
+  clues: [
+    { id: 'c1', name: 'Empty diamond pouch', desc: 'Mohan\u2019s pouch, cut open. \u20B95 crore in diamonds gone.' },
+    { id: 'c2', name: 'Fake ticket', desc: 'A first-class ticket with a forged stamp. Someone travelled without a real booking.' },
+    { id: 'c3', name: 'Uniform button', desc: 'A TC uniform button on the floor. The TC says he lost no button.' },
+    { id: 'c4', name: 'Circled timetable', desc: 'A station timetable with Nagpur circled — the train\u2019s next stop.' }
+  ],
+  suspects: [
+    { id: 's1', name: 'Sameer Verma', role: 'Co-passenger', statement: '\u201CI slept the whole night. I never left my berth.\u201D', alibi: 'No witness.', contra: 'c2', contraText: 'Sameer has no real booking — his ticket is the forged one. And the pantry boy saw him awake at 2 AM.' },
+    { id: 's2', name: 'Ramesh Gupta', role: 'Ticket collector', statement: '\u201CI checked tickets at 10 PM, then slept in the staff coach.\u201D', alibi: 'Verified — staff log confirms him there all night.', contra: null },
+    { id: 's3', name: 'Chotu', role: 'Pantry boy', statement: '\u201CI served dinner at 9 PM and stayed in the pantry.\u201D', alibi: 'Verified — pantry log confirms him till 4 AM.', contra: null },
+    { id: 's4', name: 'Geeta Sharma', role: 'Fellow traveller', statement: '\u201CNagpur is my stop — I circled it in my own timetable.\u201D', alibi: 'Verified — her ticket and family waiting at Nagpur confirm it.', contra: null }
+  ],
+  lab: [
+    { id: 'l1', needs: 'c1', name: 'Fingerprint on the pouch', result: 'A fingerprint on the pouch matches Sameer Verma — he has a prior theft record.' },
+    { id: 'l2', needs: 'c2', name: 'Ticket forgery test', result: 'The forged stamp matches a set seized from Sameer\u2019s bag.' },
+    { id: 'l3', needs: 'c3', name: 'Button check', result: 'The button is from an old uniform batch — Ramesh\u2019s current uniform has different buttons. Not his.' }
+  ],
+  culprit: 's1', keyEvidence: 'l1',
+  culpritReveal: 'Sameer Verma is a conman, not a businessman. He strangled Mohan Lal at 2 AM, took the diamonds and planned to slip off at Nagpur with the forged ticket.'
+}
+];
+/* ================= engine ================= */
+function $(id) { return document.getElementById(id); }
+function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+var solved = {};
+try { solved = JSON.parse(localStorage.getItem('cid-solved-v1') || '{}'); } catch (e) { solved = {}; }
+var cur = null; /* {c, found:{}, asked:{}, lab:{}, attempts:0, pickS:null, pickE:null} */
+
+function rankFor(score) {
+  if (score >= 140) return 'ACP Pradyuman';
+  if (score >= 110) return 'Senior Inspector';
+  if (score >= 70) return 'Inspector';
+  return 'Sub-Inspector';
+}
+
+function renderHome() {
+  $('homeView').hidden = false;
+  $('caseView').hidden = true;
+  $('endView').hidden = true;
+  $('caseList').innerHTML = CASES.map(function (c, i) {
+    var s = solved[c.id];
+    return '<div class="card case-card" data-case="' + c.id + '">' +
+      '<h3>Case ' + (i + 1) + ': ' + esc(c.title) + '</h3>' +
+      '<div class="victim">' + esc(c.victim) + '</div>' +
+      (s ? '<span class="tag solved">Solved — ' + esc(s.rank) + ' (' + s.score + ' pts)</span> '
+         : '<span class="tag">Unsolved</span>') +
+      ' <span class="tag" style="background:var(--card);color:var(--muted);border:1px solid var(--border)">4 suspects &middot; 4 clues &middot; 3 lab tests</span>' +
+    '</div>';
+  }).join('');
+  document.querySelectorAll('.case-card').forEach(function (el) {
+    el.addEventListener('click', function () { openCase(el.dataset.case); });
+  });
+}
+
+function openCase(id) {
+  var c = null;
+  CASES.forEach(function (x) { if (x.id === id) c = x; });
+  if (!c) return;
+  cur = { c: c, found: {}, asked: {}, lab: {}, attempts: 0, pickS: null, pickE: null };
+  $('homeView').hidden = true;
+  $('endView').hidden = true;
+  $('caseView').hidden = false;
+  $('caseTitle').textContent = 'Case: ' + c.title;
+  $('caseBrief').textContent = c.brief;
+  showTab('scene');
+  renderCase();
+  window.scrollTo(0, 0);
+}
+
+function progress() {
+  var cf = Object.keys(cur.found).length, lf = Object.keys(cur.lab).length;
+  $('progressText').innerHTML = 'Clues <b>' + cf + '/4</b> &middot; Lab tests <b>' + lf + '/3</b> &middot; Wrong accusations <b>' + cur.attempts + '/3</b>';
+  $('progressBar').style.width = Math.round((cf + lf) / 7 * 100) + '%';
+}
+
+function showTab(name) {
+  document.querySelectorAll('#tabs .tab').forEach(function (t) {
+    t.classList.toggle('active', t.dataset.tab === name);
+  });
+  ['scene', 'suspects', 'lab', 'accuse'].forEach(function (n) {
+    $('tab-' + n).hidden = n !== name;
+  });
+}
+
+function renderCase() {
+  progress();
+  /* scene */
+  $('tab-scene').innerHTML = '<p class="sub">Tap each item to examine it.</p>' + cur.c.clues.map(function (cl) {
+    var f = !!cur.found[cl.id];
+    return '<div class="card"><div class="ev-title">' + esc(cl.name) + '</div>' +
+      (f ? '<div class="ev-desc">' + esc(cl.desc) + '</div><span class="found-tag">Collected</span>'
+         : '<div style="height:10px"></div><button class="btn ghost" data-clue="' + cl.id + '">Examine</button>') +
+    '</div>';
+  }).join('');
+  /* suspects */
+  $('tab-suspects').innerHTML = '<p class="sub">Tap a suspect to interrogate them. If their story clashes with a clue you found, it will show.</p>' + cur.c.suspects.map(function (sp) {
+    var asked = !!cur.asked[sp.id];
+    var contra = asked && sp.contra && cur.found[sp.contra];
+    return '<div class="card"><div class="ev-title">' + esc(sp.name) + '</div>' +
+      '<div class="ev-meta">' + esc(sp.role) + '</div>' +
+      (asked
+        ? '<div class="ev-desc">\u201C' + esc(sp.statement.replace(/^\u201C|\u201D$/g, '')) + '\u201D</div>' +
+          '<div class="ev-meta">Alibi: ' + esc(sp.alibi) + '</div>' +
+          (contra ? '<div class="contra"><b>Contradiction spotted!</b><br>' + esc(sp.contraText) + '</div>' : '')
+        : '<div style="height:10px"></div><button class="btn ghost" data-suspect="' + sp.id + '">Interrogate</button>') +
+    '</div>';
+  }).join('');
+  /* lab */
+  $('tab-lab').innerHTML = '<p class="sub">Send evidence to Dr. Salunkhe\u2019s forensic lab. Each test needs its evidence from the scene first.</p>' + cur.c.lab.map(function (lb) {
+    var done = !!cur.lab[lb.id];
+    var need = cur.c.clues.filter(function (cl) { return cl.id === lb.needs; })[0];
+    var ready = !!cur.found[lb.needs];
+    return '<div class="card"><div class="ev-title">' + esc(lb.name) + '</div>' +
+      '<div class="ev-meta">Needs: ' + esc(need ? need.name : '') + '</div>' +
+      (done ? '<div class="ev-desc">' + esc(lb.result) + '</div><span class="found-tag">Report ready</span>'
+        : ready ? '<div style="height:10px"></div><button class="btn ghost" data-lab="' + lb.id + '">Analyze</button>'
+        : '<div class="ev-desc">Examine the ' + esc(need ? need.name : '') + ' at the scene first.</div>') +
+    '</div>';
+  }).join('');
+  /* accuse */
+  var evItems = [];
+  cur.c.clues.forEach(function (cl) { if (cur.found[cl.id]) evItems.push({ id: cl.id, name: cl.name, kind: 'Scene clue' }); });
+  cur.c.lab.forEach(function (lb) { if (cur.lab[lb.id]) evItems.push({ id: lb.id, name: lb.name, kind: 'Lab report' }); });
+  $('tab-accuse').innerHTML =
+    '<p class="sub">Name the killer — and pick the one proof that nails them. You get 3 tries. Only evidence you have actually found can be used.</p>' +
+    '<div class="ev-title" style="margin:10px 0 4px">1. Who did it?</div>' +
+    cur.c.suspects.map(function (sp) {
+      return '<div class="opt' + (cur.pickS === sp.id ? ' selected' : '') + '" data-pick-s="' + sp.id + '">' +
+        '<div class="opt-name">' + esc(sp.name) + '</div><div class="opt-sub">' + esc(sp.role) + '</div></div>';
+    }).join('') +
+    '<div class="ev-title" style="margin:14px 0 4px">2. What proves it?</div>' +
+    (evItems.length ? evItems.map(function (ev) {
+      return '<div class="opt' + (cur.pickE === ev.id ? ' selected' : '') + '" data-pick-e="' + ev.id + '">' +
+        '<div class="opt-name">' + esc(ev.name) + '</div><div class="opt-sub">' + esc(ev.kind) + '</div></div>';
+    }).join('') : '<p class="sub">No evidence yet — examine the scene and run lab tests first.</p>') +
+    '<div id="accuseHint"></div>' +
+    '<div style="height:12px"></div>' +
+    '<button class="btn danger block" id="accuseBtn"' + ((!cur.pickS || !cur.pickE) ? ' disabled' : '') + '>Accuse</button>';
+
+  document.querySelectorAll('[data-clue]').forEach(function (b) {
+    b.addEventListener('click', function () { cur.found[b.dataset.clue] = 1; renderCase(); });
+  });
+  document.querySelectorAll('[data-suspect]').forEach(function (b) {
+    b.addEventListener('click', function () { cur.asked[b.dataset.suspect] = 1; renderCase(); });
+  });
+  document.querySelectorAll('[data-lab]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      b.textContent = 'Analyzing...'; b.disabled = true;
+      setTimeout(function () { cur.lab[b.dataset.lab] = 1; renderCase(); }, 1200);
+    });
+  });
+  document.querySelectorAll('[data-pick-s]').forEach(function (el) {
+    el.addEventListener('click', function () { cur.pickS = el.dataset.pickS; renderCase(); });
+  });
+  document.querySelectorAll('[data-pick-e]').forEach(function (el) {
+    el.addEventListener('click', function () { cur.pickE = el.dataset.pickE; renderCase(); });
+  });
+  var ab = $('accuseBtn');
+  if (ab) ab.addEventListener('click', doAccuse);
+}
+
+function doAccuse() {
+  cur.attempts++;
+  var hint = $('accuseHint');
+  if (cur.pickS === cur.c.culprit && cur.pickE === cur.c.keyEvidence) {
+    var score = Object.keys(cur.found).length * 10 + Object.keys(cur.lab).length * 10 + 50 + 30 - (cur.attempts - 1) * 15;
+    if (score < 0) score = 0;
+    var rank = rankFor(score);
+    solved[cur.c.id] = { score: score, rank: rank };
+    try { localStorage.setItem('cid-solved-v1', JSON.stringify(solved)); } catch (e) {}
+    $('caseView').hidden = true;
+    $('endView').hidden = false;
+    $('endRankIcon').textContent = '\uD83C\uDFC5';
+    $('endRank').textContent = 'Case solved — ' + rank;
+    $('endScore').textContent = score + ' points  •  ' + Object.keys(cur.found).length + '/4 clues  •  ' + Object.keys(cur.lab).length + '/3 lab tests  •  ' + cur.attempts + ' attempt' + (cur.attempts > 1 ? 's' : '');
+    $('endText').textContent = cur.c.culpritReveal;
+    var idx = -1;
+    CASES.forEach(function (x, i) { if (x.id === cur.c.id) idx = i; });
+    var next = CASES[(idx + 1) % CASES.length];
+    $('endNextBtn').textContent = idx + 1 < CASES.length ? 'Next case: ' + next.title : 'Play again: ' + next.title;
+    $('endNextBtn').onclick = function () { openCase(next.id); };
+    $('endHomeBtn').onclick = renderHome;
+    window.scrollTo(0, 0);
+    return;
+  }
+  progress();
+  if (cur.attempts >= 3) {
+    $('caseView').hidden = true;
+    $('endView').hidden = false;
+    $('endRankIcon').textContent = '\u2715';
+    $('endRank').textContent = 'The killer walked free...';
+    $('endScore').textContent = '3 wrong accusations — ACP Pradyuman is not happy.';
+    $('endText').textContent = 'The real culprit was: ' + cur.c.culpritReveal;
+    $('endNextBtn').textContent = 'Retry this case';
+    $('endNextBtn').onclick = function () { openCase(cur.c.id); };
+    $('endHomeBtn').onclick = renderHome;
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (hint) {
+    hint.innerHTML = '<div class="hint">' +
+      (cur.pickS === cur.c.culprit
+        ? '<b>Right person, wrong proof.</b> The court needs the decisive evidence — which finding ties them to the crime?'
+        : '<b>Wrong person.</b> Their alibi checks out. Re-examine the clues and the lab reports.') +
+      ' (' + (3 - cur.attempts) + ' ' + ((3 - cur.attempts) === 1 ? 'try' : 'tries') + ' left.)</div>';
+  }
+  progress();
+}
+
+document.querySelectorAll('#tabs .tab').forEach(function (t) {
+  t.addEventListener('click', function () { showTab(t.dataset.tab); });
+});
+$('backBtn').addEventListener('click', renderHome);
+
+renderHome();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
