@@ -57,6 +57,19 @@ h2{font-size:21px;margin:18px 0 6px}
 .score{text-align:center;color:var(--muted);margin:6px 0 16px}
 .back{color:var(--gold);background:none;border:none;font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:6px 0}
 footer{color:var(--muted);font-size:12px;text-align:center;margin-top:28px}
+.scene{border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:12px 0}
+.scene svg{width:100%;height:auto;display:block}
+.hotspot{cursor:pointer}
+.hotspot .ring{fill:rgba(240,180,41,.12);stroke:var(--gold);stroke-width:2}
+.hotspot .pulse{fill:none;stroke:var(--gold);stroke-width:2;animation:pulse 1.6s ease-in-out infinite}
+.hotspot .dot{fill:var(--gold)}
+.hotspot.found .pulse{animation:none;opacity:0}
+.hotspot.found .ring{fill:rgba(63,185,106,.25);stroke:var(--green)}
+.hotspot.found .dot{fill:var(--green)}
+@keyframes pulse{0%{opacity:.15}50%{opacity:1}100%{opacity:.15}}
+.face-row{display:flex;gap:12px;align-items:center}
+.face{width:64px;height:64px;border-radius:14px;overflow:hidden;flex:none;border:1px solid var(--border)}
+.face svg{width:100%;height:100%;display:block}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -71,7 +84,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:28px}
     <h2>Solve the case, officer.</h2>
     <p class="sub">A murder has been committed. Examine the scene, interrogate the suspects, test the evidence in the forensic lab — then name the killer. Kuch toh gadbad hai...</p>
     <div class="card">
-      <div class="step"><b>1.</b><span><b style="color:var(--text)">Examine the scene</b> — tap every clue at the crime spot.</span></div>
+      <div class="step"><b>1.</b><span><b style="color:var(--text)">Search the crime scene</b> — tap the glowing spots in the room to find hidden clues.</span></div>
       <div class="step"><b>2.</b><span><b style="color:var(--text)">Interrogate suspects</b> — their stories may not match the clues.</span></div>
       <div class="step"><b>3.</b><span><b style="color:var(--text)">Test evidence in the lab</b> — fingerprints, poison, footprints.</span></div>
       <div class="step"><b>4.</b><span><b style="color:var(--text)">Accuse</b> — name the killer and the proof that nails them.</span></div>
@@ -185,6 +198,106 @@ var CASES = [
   culpritReveal: 'Sameer Verma is a conman, not a businessman. He strangled Mohan Lal at 2 AM, took the diamonds and planned to slip off at Nagpur with the forged ticket.'
 }
 ];
+/* ================= visual scenes + faces ================= */
+function hs(id, x, y) {
+  return '<g class="hotspot" data-clue="' + id + '" transform="translate(' + x + ',' + y + ')">' +
+    '<circle class="pulse" r="14"/><circle class="ring" r="14"/><circle class="dot" r="5"/></g>';
+}
+var SCENES = {
+  case1: function () { return '<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect width="400" height="250" fill="#141d31"/>' +
+    '<rect y="190" width="400" height="60" fill="#0d1526"/>' +
+    '<rect x="300" y="28" width="82" height="112" fill="#0a1120" stroke="#2a3a55" stroke-width="2"/>' +
+    '<line x1="341" y1="28" x2="341" y2="140" stroke="#2a3a55" stroke-width="2"/>' +
+    '<circle cx="328" cy="58" r="12" fill="#e8e4c9"/><circle cx="356" cy="46" r="1.6" fill="#e8ecf3"/><circle cx="366" cy="76" r="1.6" fill="#e8ecf3"/><circle cx="316" cy="92" r="1.6" fill="#e8ecf3"/>' +
+    '<circle cx="58" cy="52" r="18" fill="#e8ecf3"/><circle cx="58" cy="52" r="2" fill="#141d31"/><line x1="58" y1="52" x2="58" y2="40" stroke="#141d31" stroke-width="2"/><line x1="58" y1="52" x2="66" y2="56" stroke="#141d31" stroke-width="2"/>' +
+    '<rect x="80" y="132" width="200" height="10" fill="#54402a"/><rect x="90" y="142" width="180" height="58" fill="#3a2c1e"/><line x1="180" y1="142" x2="180" y2="200" stroke="#2a2016" stroke-width="2"/><circle cx="105" cy="172" r="3" fill="#54402a"/><circle cx="255" cy="172" r="3" fill="#54402a"/>' +
+    '<rect x="100" y="112" width="16" height="20" fill="#f0b429"/><rect x="106" y="92" width="4" height="20" fill="#8a6d1f"/><path d="M96 92 L116 92 L122 112 L90 112 Z" fill="#f0b429"/><circle cx="106" cy="98" r="16" fill="#f0b429" opacity="0.18"/>' +
+    '<polygon points="132,138 156,134 154,148 130,150" fill="#f2ead8"/><polygon points="158,136 180,132 182,146 156,150" fill="#e5dcc4"/><line x1="136" y1="142" x2="150" y2="141" stroke="#9a8f78" stroke-width="1.4"/><line x1="162" y1="140" x2="176" y2="139" stroke="#9a8f78" stroke-width="1.4"/>' +
+    '<rect x="218" y="120" width="22" height="16" rx="3" fill="#c0392b"/><path d="M240 124 Q250 128 240 132" fill="none" stroke="#c0392b" stroke-width="3"/><path d="M222 118 Q224 110 228 116" fill="none" stroke="#e8ecf3" stroke-width="1.6" opacity="0.7"/><path d="M230 118 Q232 110 236 116" fill="none" stroke="#e8ecf3" stroke-width="1.6" opacity="0.7"/>' +
+    '<rect x="272" y="150" width="10" height="42" fill="#4a3428" transform="rotate(28 277 171)"/><rect x="284" y="146" width="26" height="10" fill="#4a3428" transform="rotate(28 297 151)"/>' +
+    '<circle cx="112" cy="208" r="8" fill="#c0c8d8"/><circle cx="112" cy="208" r="4.5" fill="none" stroke="#141d31" stroke-width="1.2"/><line x1="108" y1="204" x2="116" y2="212" stroke="#141d31" stroke-width="1.2"/><rect x="104" y="196" width="16" height="5" fill="#5a4632"/><rect x="104" y="214" width="16" height="5" fill="#5a4632"/>' +
+    '<ellipse cx="328" cy="206" rx="12" ry="6" fill="#6b5a3e" transform="rotate(-18 328 206)"/><ellipse cx="348" cy="216" rx="12" ry="6" fill="#6b5a3e" transform="rotate(-18 348 216)"/>' +
+    hs('c1', 156, 141) + hs('c2', 229, 128) + hs('c3', 112, 208) + hs('c4', 338, 210) +
+    '</svg>'; },
+  case2: function () { return '<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect width="400" height="250" fill="#1c1426"/>' +
+    '<rect y="200" width="400" height="50" fill="#120d1c"/>' +
+    '<rect x="300" y="36" width="72" height="164" fill="#241a30" stroke="#3a2c4a" stroke-width="2"/><circle cx="360" cy="118" r="4" fill="#f0b429"/>' +
+    '<rect x="56" y="28" width="124" height="112" rx="8" fill="#2a2138" stroke="#f0b429" stroke-width="2"/>' +
+    '<circle cx="66" cy="38" r="4" fill="#ffd97a"/><circle cx="96" cy="38" r="4" fill="#ffd97a"/><circle cx="126" cy="38" r="4" fill="#ffd97a"/><circle cx="156" cy="38" r="4" fill="#ffd97a"/><circle cx="66" cy="130" r="4" fill="#ffd97a"/><circle cx="156" cy="130" r="4" fill="#ffd97a"/>' +
+    '<ellipse cx="118" cy="86" rx="26" ry="30" fill="#e8b98a"/><path d="M92 84 Q88 46 118 46 Q148 46 144 84 Q140 62 118 62 Q96 62 92 84Z" fill="#1a1a1a"/>' +
+    '<rect x="48" y="140" width="170" height="12" fill="#4a3428"/><rect x="56" y="152" width="10" height="48" fill="#3a2c1e"/><rect x="200" y="152" width="10" height="48" fill="#3a2c1e"/>' +
+    '<rect x="176" y="118" width="18" height="24" rx="2" fill="#d8e8f2" opacity="0.9"/><rect x="176" y="130" width="18" height="12" fill="#e8a33d"/><line x1="188" y1="118" x2="196" y2="106" stroke="#c0392b" stroke-width="2"/>' +
+    '<polygon points="248,102 276,98 280,124 252,128" fill="#f2ead8"/><line x1="254" y1="110" x2="272" y2="108" stroke="#9a8f78" stroke-width="1.4"/><line x1="255" y1="117" x2="270" y2="115" stroke="#9a8f78" stroke-width="1.4"/>' +
+    '<rect x="312" y="128" width="20" height="30" rx="3" fill="#14100a"/><rect x="315" y="132" width="14" height="20" fill="#2a4a6b"/>' +
+    '<rect x="70" y="128" width="10" height="14" fill="#c0392b"/><rect x="86" y="126" width="10" height="16" fill="#3a6b8e"/>' +
+    '<circle cx="120" cy="216" r="4" fill="#f0b429"/><circle cx="120" cy="224" r="2.4" fill="#f0b429"/>' +
+    hs('c1', 185, 130) + hs('c2', 264, 113) + hs('c3', 120, 219) + hs('c4', 322, 143) +
+    '</svg>'; },
+  case3: function () { return '<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect width="400" height="250" fill="#12202e"/>' +
+    '<rect y="200" width="400" height="50" fill="#0b1620"/>' +
+    '<rect x="28" y="28" width="112" height="92" fill="#0a1420" stroke="#2a3a55" stroke-width="2"/>' +
+    '<circle cx="112" cy="52" r="11" fill="#e8e4c9"/><path d="M40 100 Q70 84 100 100 L128 100 L128 112 L40 112Z" fill="#1d2f45"/><line x1="52" y1="70" x2="76" y2="70" stroke="#e8ecf3" stroke-width="2" opacity="0.5"/><line x1="88" y1="78" x2="112" y2="78" stroke="#e8ecf3" stroke-width="2" opacity="0.5"/>' +
+    '<rect x="262" y="28" width="118" height="10" fill="#3a2c1e"/><rect x="276" y="38" width="46" height="26" rx="4" fill="#6b3a2e"/><rect x="328" y="38" width="40" height="26" rx="4" fill="#2d4a6b"/>' +
+    '<rect x="320" y="58" width="52" height="66" fill="#f2ead8"/><line x1="328" y1="70" x2="364" y2="70" stroke="#9a8f78" stroke-width="1.4"/><line x1="328" y1="80" x2="364" y2="80" stroke="#9a8f78" stroke-width="1.4"/><line x1="328" y1="90" x2="364" y2="90" stroke="#9a8f78" stroke-width="1.4"/><circle cx="346" cy="100" r="10" fill="none" stroke="#c0392b" stroke-width="2"/><line x1="328" y1="108" x2="364" y2="108" stroke="#9a8f78" stroke-width="1.4"/>' +
+    '<rect x="40" y="150" width="220" height="40" fill="#2c3a4a"/><rect x="40" y="150" width="220" height="10" fill="#3d5a74"/><rect x="52" y="140" width="34" height="16" rx="6" fill="#e8ecf3"/><rect x="96" y="146" width="150" height="44" fill="#2d6b5a"/>' +
+    '<path d="M140 138 Q150 128 162 138 L160 152 L142 152Z" fill="#7a5a2e"/><line x1="146" y1="142" x2="158" y2="150" stroke="#14100a" stroke-width="2"/>' +
+    '<rect x="270" y="150" width="92" height="8" fill="#4a3428"/><rect x="312" y="158" width="8" height="42" fill="#3a2c1e"/>' +
+    '<polygon points="288,138 316,134 320,148 292,152" fill="#f2ead8"/><line x1="294" y1="142" x2="310" y2="140" stroke="#9a8f78" stroke-width="1.4"/><line x1="295" y1="147" x2="308" y2="145" stroke="#9a8f78" stroke-width="1.4"/>' +
+    '<circle cx="110" cy="216" r="6" fill="#1f2d50"/><circle cx="108" cy="214" r="1" fill="#e8ecf3"/><circle cx="112" cy="214" r="1" fill="#e8ecf3"/><circle cx="108" cy="218" r="1" fill="#e8ecf3"/><circle cx="112" cy="218" r="1" fill="#e8ecf3"/>' +
+    hs('c1', 151, 142) + hs('c2', 304, 143) + hs('c3', 110, 216) + hs('c4', 346, 91) +
+    '</svg>'; }
+};
+var FACES = {
+  case1: {
+    s1: { skin: '#c98d5f', hair: 'short', hairColor: '#111111', mustache: 1, shirt: '#2b3a55' },
+    s2: { skin: '#eec39a', hair: 'long', hairColor: '#1a1a1a', bindi: 1, earring: 1, shirt: '#8e2f3c' },
+    s3: { skin: '#b97e46', hair: 'short', hairColor: '#111111', mustache: 1, shirt: '#6b6b3a' },
+    s4: { skin: '#eec39a', hair: 'bun', hairColor: '#222222', glasses: 1, shirt: '#dfe6ee' }
+  },
+  case2: {
+    s1: { skin: '#d9a06a', hair: 'bob', hairColor: '#2a1a12', glasses: 1, shirt: '#6b2d3a' },
+    s2: { skin: '#f2cfa8', hair: 'wavy', hairColor: '#3a2415', earring: 1, shirt: '#a83a6b' },
+    s3: { skin: '#b97e46', hair: 'short', hairColor: '#111111', beard: 1, cap: '#111111', shirt: '#222222' },
+    s4: { skin: '#c98d5f', hair: 'short', hairColor: '#111111', shirt: '#c9a227' }
+  },
+  case3: {
+    s1: { skin: '#c98d5f', hair: 'short', hairColor: '#111111', mustache: 1, shirt: '#3a3a3a' },
+    s2: { skin: '#8d5a2b', hair: 'short', hairColor: '#111111', mustache: 1, cap: '#1f2d50', shirt: '#1f2d50' },
+    s3: { skin: '#d9a06a', hair: 'short', hairColor: '#111111', shirt: '#dfe6ee' },
+    s4: { skin: '#d9a06a', hair: 'long', hairColor: '#1a1a1a', bindi: 1, shirt: '#2d6b3a' }
+  }
+};
+function faceSVG(o) {
+  var skin = o.skin || '#e8b98a', hair = o.hairColor || '#1a1a1a', shirt = o.shirt || '#2a3a55';
+  var s = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">';
+  s += '<rect width="100" height="100" fill="#101827"/>';
+  s += '<path d="M15 100 Q20 72 50 72 Q80 72 85 100 Z" fill="' + shirt + '"/>';
+  s += '<rect x="44" y="60" width="12" height="14" fill="' + skin + '"/>';
+  s += '<ellipse cx="50" cy="42" rx="21" ry="24" fill="' + skin + '"/>';
+  s += '<circle cx="29" cy="44" r="4" fill="' + skin + '"/><circle cx="71" cy="44" r="4" fill="' + skin + '"/>';
+  if (o.hair === 'short') s += '<path d="M29 42 Q27 16 50 16 Q73 16 71 42 Q69 28 50 28 Q31 28 29 42Z" fill="' + hair + '"/>';
+  else if (o.hair === 'long') s += '<path d="M28 44 Q25 12 50 12 Q75 12 72 44 L72 72 Q65 74 65 58 Q65 30 50 30 Q35 30 35 58 Q35 74 28 72Z" fill="' + hair + '"/>';
+  else if (o.hair === 'bob') s += '<path d="M28 46 Q26 14 50 14 Q74 14 72 46 L72 58 Q65 60 65 46 Q65 30 50 30 Q35 30 35 46 Q35 60 28 58Z" fill="' + hair + '"/>';
+  else if (o.hair === 'bun') s += '<path d="M30 38 Q30 18 50 18 Q70 18 70 38 Q66 28 50 28 Q34 28 30 38Z" fill="' + hair + '"/><circle cx="50" cy="13" r="7" fill="' + hair + '"/>';
+  else if (o.hair === 'wavy') s += '<path d="M27 46 Q24 12 50 12 Q76 12 73 46 Q76 60 70 68 Q66 58 64 46 Q64 30 50 30 Q36 30 36 46 Q34 58 30 68 Q24 60 27 46Z" fill="' + hair + '"/>';
+  else if (o.hair === 'curly') s += '<circle cx="34" cy="24" r="9" fill="' + hair + '"/><circle cx="50" cy="18" r="10" fill="' + hair + '"/><circle cx="66" cy="24" r="9" fill="' + hair + '"/><circle cx="42" cy="30" r="8" fill="' + hair + '"/><circle cx="58" cy="30" r="8" fill="' + hair + '"/>';
+  if (o.cap) s += '<path d="M28 34 Q30 14 50 14 Q70 14 72 34 L72 37 L28 37Z" fill="' + o.cap + '"/><rect x="26" y="33" width="48" height="5" rx="2" fill="' + o.cap + '"/>';
+  s += '<circle cx="42" cy="42" r="2.6" fill="#14100a"/><circle cx="58" cy="42" r="2.6" fill="#14100a"/>';
+  s += '<path d="M37 35 Q42 33 47 35" stroke="#14100a" stroke-width="1.6" fill="none"/><path d="M53 35 Q58 33 63 35" stroke="#14100a" stroke-width="1.6" fill="none"/>';
+  s += '<path d="M50 44 L50 52" stroke="rgba(0,0,0,.35)" stroke-width="1.6" fill="none"/>';
+  if (o.beard) s += '<path d="M32 46 Q34 68 50 68 Q66 68 68 46 Q66 60 50 60 Q34 60 32 46Z" fill="' + hair + '"/>';
+  s += '<path d="M44 57 Q50 61 56 57" stroke="#7a3b2e" stroke-width="1.8" fill="none"/>';
+  if (o.mustache) s += '<path d="M42 53 Q50 49 58 53 Q50 58 42 53Z" fill="' + hair + '"/>';
+  if (o.glasses) s += '<circle cx="42" cy="42" r="6" fill="none" stroke="#111111" stroke-width="1.6"/><circle cx="58" cy="42" r="6" fill="none" stroke="#111111" stroke-width="1.6"/><path d="M48 42 L52 42" stroke="#111111" stroke-width="1.6"/>';
+  if (o.bindi) s += '<circle cx="50" cy="33" r="2" fill="#c0392b"/>';
+  if (o.earring) s += '<circle cx="29" cy="52" r="2" fill="#f0b429"/><circle cx="71" cy="52" r="2" fill="#f0b429"/>';
+  s += '</svg>';
+  return s;
+}
+
 /* ================= engine ================= */
 function $(id) { return document.getElementById(id); }
 function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -251,20 +364,24 @@ function showTab(name) {
 
 function renderCase() {
   progress();
-  /* scene */
-  $('tab-scene').innerHTML = '<p class="sub">Tap each item to examine it.</p>' + cur.c.clues.map(function (cl) {
-    var f = !!cur.found[cl.id];
-    return '<div class="card"><div class="ev-title">' + esc(cl.name) + '</div>' +
-      (f ? '<div class="ev-desc">' + esc(cl.desc) + '</div><span class="found-tag">Collected</span>'
-         : '<div style="height:10px"></div><button class="btn ghost" data-clue="' + cl.id + '">Examine</button>') +
-    '</div>';
-  }).join('');
+  /* scene: visual room, tap the glowing hotspots to find clues */
+  var foundClues = cur.c.clues.filter(function (cl) { return cur.found[cl.id]; });
+  $('tab-scene').innerHTML = '<p class="sub">Tap the glowing spots in the room. Found ' + foundClues.length + '/4 clues.</p>' +
+    '<div class="scene">' + SCENES[cur.c.id]() + '</div>' +
+    (foundClues.length ? foundClues.map(function (cl) {
+      return '<div class="card"><div class="ev-title">' + esc(cl.name) + '</div>' +
+        '<div class="ev-desc">' + esc(cl.desc) + '</div><span class="found-tag">Collected</span></div>';
+    }).join('') : '<p class="sub">Nothing found yet — look for the pulsing gold rings.</p>');
+  document.querySelectorAll('#tab-scene .hotspot').forEach(function (g) {
+    if (cur.found[g.dataset.clue]) g.classList.add('found');
+  });
   /* suspects */
   $('tab-suspects').innerHTML = '<p class="sub">Tap a suspect to interrogate them. If their story clashes with a clue you found, it will show.</p>' + cur.c.suspects.map(function (sp) {
     var asked = !!cur.asked[sp.id];
     var contra = asked && sp.contra && cur.found[sp.contra];
-    return '<div class="card"><div class="ev-title">' + esc(sp.name) + '</div>' +
-      '<div class="ev-meta">' + esc(sp.role) + '</div>' +
+    var fc = (FACES[cur.c.id] || {})[sp.id];
+    return '<div class="card"><div class="face-row"><div class="face">' + (fc ? faceSVG(fc) : '') + '</div><div><div class="ev-title">' + esc(sp.name) + '</div>' +
+      '<div class="ev-meta">' + esc(sp.role) + '</div></div></div>' +
       (asked
         ? '<div class="ev-desc">\u201C' + esc(sp.statement.replace(/^\u201C|\u201D$/g, '')) + '\u201D</div>' +
           '<div class="ev-meta">Alibi: ' + esc(sp.alibi) + '</div>' +
