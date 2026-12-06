@@ -6,15 +6,15 @@
 <title>CID — Solve the Case</title>
 <meta name="description" content="Play a CID officer. Examine the crime scene, interrogate suspects, test evidence in the forensic lab and catch the killer.">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#f4f6f8">
 <link rel="icon" href="icon-192.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0b1220;--card:#131c2e;--card2:#0f1727;--text:#e8ecf3;--muted:#93a1b5;--border:#22304a;--gold:#f0b429;--gold-dim:rgba(240,180,41,.14);--red:#e5484d;--red-dim:rgba(229,72,77,.12);--green:#3fb96a;--green-dim:rgba(63,185,106,.12)}
+:root{--bg:#f4f6f8;--card:#ffffff;--card2:#f8fafc;--text:#14181f;--muted:#5b6675;--border:#dde3ea;--gold:#f0b429;--gold-text:#8a6100;--gold-dim:rgba(240,180,41,.16);--red:#d92d20;--red-dim:rgba(217,45,32,.08);--green:#1e7d46;--green-dim:rgba(30,125,70,.10)}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px 48px}
 header.topbar{max-width:640px;margin:0 auto;padding:18px 16px 10px;display:flex;align-items:center;gap:12px}
-.badge{width:52px;height:52px;border:2px solid var(--gold);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:var(--gold);letter-spacing:1px;flex:none}
+.badge{width:52px;height:52px;border:2px solid var(--gold-text);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:var(--gold-text);letter-spacing:1px;flex:none}
 header h1{font-size:26px;letter-spacing:2px;line-height:1.1}
 header p{color:var(--muted);font-size:13px}
 h2{font-size:21px;margin:18px 0 6px}
@@ -24,7 +24,7 @@ h2{font-size:21px;margin:18px 0 6px}
 .case-card:hover{border-color:var(--gold)}
 .case-card h3{font-size:18px}
 .case-card .victim{color:var(--muted);font-size:14px;margin:6px 0 10px}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--gold-dim);color:var(--gold)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--gold-dim);color:var(--gold-text)}
 .tag.solved{background:var(--green-dim);color:var(--green)}
 .btn{display:inline-block;background:var(--gold);color:#14100a;border:none;border-radius:999px;padding:12px 20px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
@@ -33,29 +33,29 @@ h2{font-size:21px;margin:18px 0 6px}
 .btn.block{width:100%;text-align:center}
 .steps{counter-reset:s}
 .step{display:flex;gap:10px;margin:10px 0;font-size:14px;color:var(--muted)}
-.step b{color:var(--gold);flex:none}
+.step b{color:var(--gold-text);flex:none}
 .tabs{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}
 .tab{flex:1;min-width:70px;background:var(--card);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:10px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:center}
 .tab.active{background:var(--gold);color:#14100a;border-color:var(--gold)}
 .progress{font-size:13px;color:var(--muted);margin:4px 0 2px}
-.progress b{color:var(--gold)}
-.bar{height:8px;background:var(--card);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.progress b{color:var(--gold-text)}
+.bar{height:8px;background:var(--border);border-radius:99px;overflow:hidden;margin:8px 0 4px}
 .bar i{display:block;height:100%;background:var(--gold);width:0%}
 .ev-title{font-size:16px;font-weight:700}
 .ev-desc{color:var(--muted);font-size:14px;margin:6px 0}
 .ev-meta{font-size:13px;color:var(--muted)}
-.contra{margin-top:10px;background:var(--red-dim);border:1px solid rgba(229,72,77,.4);border-radius:10px;padding:10px 12px;font-size:14px}
+.contra{margin-top:10px;background:var(--red-dim);border:1px solid rgba(217,45,32,.4);border-radius:10px;padding:10px 12px;font-size:14px}
 .contra b{color:var(--red)}
 .found-tag{color:var(--green);font-size:13px;font-weight:700}
 .opt{border:1px solid var(--border);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;background:var(--card2)}
 .opt.selected{border-color:var(--gold);background:var(--gold-dim)}
 .opt .opt-name{font-weight:700}
 .opt .opt-sub{color:var(--muted);font-size:13px}
-.hint{background:var(--red-dim);border:1px solid rgba(229,72,77,.4);border-radius:10px;padding:12px;font-size:14px;margin:12px 0}
+.hint{background:var(--red-dim);border:1px solid rgba(217,45,32,.4);border-radius:10px;padding:12px;font-size:14px;margin:12px 0}
 .rank{font-size:44px;text-align:center;margin:10px 0 2px}
-.rank-label{text-align:center;font-size:20px;font-weight:800;color:var(--gold)}
+.rank-label{text-align:center;font-size:20px;font-weight:800;color:var(--gold-text)}
 .score{text-align:center;color:var(--muted);margin:6px 0 16px}
-.back{color:var(--gold);background:none;border:none;font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:6px 0}
+.back{color:var(--gold-text);background:none;border:none;font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:6px 0}
 footer{color:var(--muted);font-size:12px;text-align:center;margin-top:28px}
 .scene{border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:12px 0}
 .scene svg{width:100%;height:auto;display:block}
